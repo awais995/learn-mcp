@@ -13,7 +13,11 @@ Step 3 starts from a copy of step 2's notes server (Worker `learn-mcp-step-03`, 
 
 ## Why MCP prompts are rarely used today, and how a skill over MCP (step 10) differs
 
-<!-- Claude's draft from the step 3 thread. Read it, check it against the book (lesson 20.11) and rewrite it in your own words before you submit. -->
+MCP prompts are usually selected manually by users, while skills can be discovered and selected by AI when relevant.
+
+Skills use progressive disclosure: AI first sees the name and description, then reads the full SKILL.md instructions when needed.
+
+MCP tools perform the actual actions, while skills guide the AI on how and when to use those tools.
 
 **Why prompts are rarely used**
 
@@ -32,7 +36,14 @@ For this server, `summarize_notes` would be a better fit as a skill such as "wri
 
 ## Tool, resource or prompt? A review of every feature
 
-<!-- Claude's draft from the step 3 thread. Check it against the server and rewrite it in your own words before you submit. -->
+The Stockroom server stores notes about customer accounts. It uses all three
+MCP primitives, and each one has a different controller:
+
+- **Tools** are controlled by the model. Claude decides when to call them.
+- **Resources** are controlled by the application. The client or the user picks
+  which ones to attach as context.
+- **Prompts** are controlled by the user. The user picks them as ready-made
+  workflows.
 
 The question for each feature is who should decide when it is used: the **model** (tool), the **host app or the person attaching context** (resource), or the **person, as a ready-made request** (prompt). A second question: does it change anything? Anything with a side effect must be a tool.
 
@@ -54,5 +65,8 @@ The question for each feature is who should decide when it is used: the **model*
 4. **Nothing should move from tool to resource or prompt.** The write tools have side effects, and the read tools need to stay model-driven.
 
 ## Reflection
+1. **What I learned:** The server provides tools, resources, and prompts, but the model chooses when to use tools, the app accesses resources, and the user selects prompts.
 
-<!-- Three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next on your own. -->
+2. **What was hard, and how I got past it:** I initially struggled to attach the note in Claude, but fixed it by attaching the correct resource. I also refreshed the Inspector to see all 3 URIs.
+
+3. **What I'll learn next on my own:** I will read about `subscriptions/listen` and practise the two curl commands to understand how MCP notifications work.
