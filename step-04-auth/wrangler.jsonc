@@ -1,0 +1,48 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Each step deploys as its own Worker, so earlier steps stay live while graded.
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	// Today's date in UTC when this step was created. No nodejs_compat flag:
+	// Node.js compatibility is on by default from 2026-08-04.
+	"compatibility_date": "2026-12-08",
+	// One copy of Zod in the bundle. Better Auth imports "zod/v4" while the MCP
+	// SDK imports "zod"; bundled separately they become two Zod instances, and
+	// schemas from one break inside the other at startup ("ZodLazy is not a
+	// constructor"). Zod 4's "zod" and "zod/v4" are the same API, so send both
+	// to the one package.
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// The Worker's public URL: Better Auth's base URL, the OAuth issuer's
+	// origin and the MCP resource (<url>/mcp). Not a secret. .dev.vars
+	// overrides it with http://localhost:8787 for `npm run dev`.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-04.awais-mcp.workers.dev",
+		// Origins of company identity providers approved for SSO, comma-separated,
+		// such as "https://dev-123456.okta.com". Empty: no company uses SSO yet.
+		"SSO_IDP_ORIGINS": ""
+	},
+	// The notes store: the KV namespace learn-mcp-step-04-notes, bound as NOTES.
+	// Local dev and tests use a local copy, never this remote namespace.
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "e150ae51bf1b4640bc80437525258557"
+		}
+	],
+	// Auth data only (users, sessions, OAuth clients, companies): the D1 database
+	// learn-mcp-step-04-auth, bound as AUTH_DB. Business data never goes here.
+	// Local dev and tests use a local copy; migrations live in ./migrations.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "fe4d4e47-3b78-4a67-ad00-f5db330fc319",
+			"migrations_dir": "migrations"
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}
