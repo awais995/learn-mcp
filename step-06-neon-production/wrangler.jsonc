@@ -1,0 +1,55 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Each step deploys as its own Worker, so earlier steps stay live while graded.
+	"name": "learn-mcp-step-06",
+	"main": "src/index.ts",
+	// Today's date in UTC when this step was created. No nodejs_compat flag:
+	// Node.js compatibility is on by default from 2026-08-04.
+	"compatibility_date": "2026-12-10",
+	// One copy of Zod in the bundle. Better Auth imports "zod/v4" while the MCP
+	// SDK imports "zod"; bundled separately they become two Zod instances, and
+	// schemas from one break inside the other at startup ("ZodLazy is not a
+	// constructor"). Zod 4's "zod" and "zod/v4" are the same API, so send both
+	// to the one package.
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// The Worker's public URL: Better Auth's base URL, the OAuth issuer's
+	// origin and the MCP resource (<url>/mcp). Not a secret. .dev.vars
+	// overrides it with http://localhost:8787 for `npm run dev`.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-06.awais-mcp.workers.dev",
+		// Origins of company identity providers approved for SSO, comma-separated,
+		// such as "https://dev-123456.okta.com". Empty: no company uses SSO yet.
+		"SSO_IDP_ORIGINS": ""
+	},
+	// Auth data only (users, sessions, OAuth clients, companies): the D1 database
+	// learn-mcp-step-06-auth, bound as AUTH_DB. Business data never goes here.
+	// Local dev and tests use a local copy; migrations live in ./migrations.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-06-auth",
+			"database_id": "491b0264-962e-41aa-b721-564b0932a670",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Business data: Neon, reached only through Hyperdrive. The deployed Worker
+	// connects as the connector role stockroom_app (migration 0006), never as
+	// the owner. Hyperdrive keeps a pool of open connections to the step-06
+	// branch near Neon, and its query cache is OFF (created with
+	// --caching-disabled; see NOTES.md for why). `npm run neon:connector:step06`
+	// creates the config and fills in this id. `npm run dev` doesn't use the
+	// config: it connects to the step-06-dev branch through the string in
+	// CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE, which
+	// `npm run neon:connector:dev` writes to your git-ignored .env file.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "39bc715ad8ef4612af4474414efab163"
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}
