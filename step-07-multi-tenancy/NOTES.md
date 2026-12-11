@@ -45,7 +45,7 @@ Screenshots: `claude.png`, `chatgpt.png`, plus the numbered ones (`1_claude.png`
 
 ## Practice questions
 
-Practice:  1D, 2B, 3A, 4C, 5B, 6D, 7C, 8A, 9B, 10C, 11A, 12B, 13D, 14A, 15D 
+Practice:  1D, 2B, 3A, 4C, 5B, 6D, 7C, 8A, 9B, 10C, 11A, 12B, 13D, 14A, 15D. 
 
 ## Reflection
 
