@@ -1,0 +1,32 @@
+# Step 8: the retrieval eval for search_sales_policy, with the test
+# embedder (no network, no secrets). It fails if "found in top 3" or
+# "correct abstentions" drops below step-08-semantic-search-pgvector/evals/baseline.json.
+# The real model (bge-m3) is measured by hand with `npm run eval:retrieval`.
+name: step-08 retrieval eval
+
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval-eval.yml"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval-eval.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The eval script imports no packages, so no npm install is needed.
+      - run: npm run eval:retrieval:ci

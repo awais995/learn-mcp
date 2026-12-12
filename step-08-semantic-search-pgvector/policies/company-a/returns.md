@@ -7,3 +7,4 @@ Owner: Operations lead
 3. Damaged or wrong items are collected at our cost and replaced, or refunded if the customer prefers.
 4. Every return needs the original invoice number.
 5. Coffee, cups and soap can't be returned once opened, for hygiene reasons.
+6. Toner cartridge TN-1050 can't be returned once its seal is broken.

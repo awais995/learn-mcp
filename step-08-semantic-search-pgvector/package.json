@@ -30,7 +30,9 @@
     "neon:tenant:step08": "node --env-file=.env.step-08 scripts/set-tenant-tier.ts",
     "embed": "npm run embed:dev --",
     "embed:dev": "node --env-file=.env.dev --env-file-if-exists=.env.embed scripts/embed.ts",
-    "embed:step08": "node --env-file=.env.step-08 --env-file-if-exists=.env.embed scripts/embed.ts"
+    "embed:step08": "node --env-file=.env.step-08 --env-file-if-exists=.env.embed scripts/embed.ts",
+    "eval:retrieval": "node --env-file-if-exists=.env.embed scripts/eval-retrieval.ts",
+    "eval:retrieval:ci": "node scripts/eval-retrieval.ts --embedder test --ci"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.30",

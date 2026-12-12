@@ -1,0 +1,5 @@
+{
+  "about": "The lowest scores npm run eval:retrieval:ci accepts, per model, as fractions (0.8 = 80%). CI fails if either number drops below these. Raise a number when a change improves it; never lower one to make CI pass without saying why in the commit.",
+  "test-lexicon-v1": { "found_in_top3": 0.8, "correct_abstentions": 1 },
+  "@cf/baai/bge-m3": { "found_in_top3": 1, "correct_abstentions": 1 }
+}

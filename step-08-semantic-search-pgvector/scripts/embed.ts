@@ -30,17 +30,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { Client } from "pg";
-import {
-  checkVectors,
-  embedderName,
-  modelName,
-  parsePolicyDocument,
-  testEmbed,
-  vectorLiteral,
-  WORKERS_AI_MODEL,
-} from "../src/embeddings/model.ts";
+import { embedderName, modelName, parsePolicyDocument, vectorLiteral } from "../src/embeddings/model.ts";
 import { replacePolicyDocument } from "../src/policies/store.ts";
 import { companyDatabase } from "./company-database.ts";
+import { embedTexts } from "./embedder.ts";
 import { inTenant } from "./tenant.ts";
 
 const [folder, orgId] = process.argv.slice(2);
@@ -52,30 +45,6 @@ if (!folder || !orgId || !/^[a-z0-9-]+$/.test(folder)) {
 
 const embedder = embedderName(process.env.EMBEDDINGS);
 const model = modelName(embedder);
-
-// Workers AI's REST API, in batches. Each call is checked: the right number
-// of vectors, each exactly 1,024 numbers, or the script stops.
-async function embedTexts(texts: string[]): Promise<number[][]> {
-  if (embedder === "test") return checkVectors(testEmbed(texts), texts.length, "the test embedder");
-  const account = process.env.WORKERS_AI_ACCOUNT_ID;
-  const token = process.env.WORKERS_AI_API_TOKEN;
-  if (!account || !token) throw new Error("Set WORKERS_AI_ACCOUNT_ID and WORKERS_AI_API_TOKEN in .env.embed (see .env.example).");
-  const vectors: number[][] = [];
-  for (let start = 0; start < texts.length; start += 50) {
-    const batch = texts.slice(start, start + 50);
-    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${WORKERS_AI_MODEL}`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ text: batch }),
-    });
-    const body = (await response.json().catch(() => ({}))) as { success?: boolean; result?: { data?: unknown }; errors?: { message?: string }[] };
-    if (!response.ok || !body.success) {
-      throw new Error(`Workers AI refused the request (HTTP ${response.status}): ${body.errors?.map((e) => e.message).join("; ") || "no details"}`);
-    }
-    vectors.push(...checkVectors(body.result?.data, batch.length, WORKERS_AI_MODEL));
-  }
-  return vectors;
-}
 
 async function main(): Promise<void> {
   // 1. Read and split the documents before touching the database.
@@ -91,7 +60,7 @@ async function main(): Promise<void> {
   //    can be slow; a transaction shouldn't wait on it).
   const passages = documents.flatMap((d) => d.parsed.passages.map((p) => p.content));
   console.log(`Embedding ${passages.length} passages from ${documents.length} documents with ${model} ...`);
-  const vectors = await embedTexts(passages);
+  const vectors = await embedTexts(embedder, passages);
 
   // 3. Load them into the company's own database, as that company.
   const { url, binding } = await companyDatabase(orgId!);
@@ -125,7 +94,7 @@ async function main(): Promise<void> {
       );
       return rows;
     });
-    const productVectors = await embedTexts(products.map((p) => p.description));
+    const productVectors = await embedTexts(embedder, products.map((p) => p.description));
     await inTenant(client, orgId!, async () => {
       for (const [i, product] of products.entries()) {
         await client.query(

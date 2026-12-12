@@ -191,7 +191,7 @@ describe("the query check: both searches keep their own company filter, with row
     const [need] = (await embed([COFFEE_NEED])).vectors;
     const passages = await withOwnerDb((db) => nearestPassages(db, a.orgId, question!, TEST_MODEL, 50));
     const products = await withOwnerDb((db) => nearestProducts(db, a.orgId, need!, TEST_MODEL, 50));
-    expect(passages).toHaveLength(15);
+    expect(passages).toHaveLength(18);
     expect(products).toHaveLength(14);
     expect(JSON.stringify([passages, products])).not.toMatch(B_MARKER);
   });

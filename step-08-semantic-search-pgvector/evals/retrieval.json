@@ -1,0 +1,22 @@
+{
+  "about": "The retrieval question set for search_sales_policy (step 8). Each question is asked as one company, against that company's policies only. expect is the document and line of the rule that answers it, or \"abstain\" when the policies don't cover it. npm run eval:retrieval reports how many answers are found in the top three and how many off-topic questions are correctly abstained on. The codes set is the word-search experiment (prompt 7): product codes that search by meaning may miss.",
+  "questions": [
+    { "id": "a1", "company": "company-a", "question": "How much off can I give a brand-new client on their first purchase?", "expect": { "document": "discounts", "line": 5 } },
+    { "id": "a2", "company": "company-a", "question": "Who has to approve a 20% discount?", "expect": { "document": "discounts", "line": 6 } },
+    { "id": "a3", "company": "company-a", "question": "Can a customer bring back an opened item and get their money back?", "expect": { "document": "returns", "line": 6 } },
+    { "id": "a4", "company": "company-a", "question": "How many days does an approved business customer have to pay an invoice?", "expect": { "document": "credit-terms", "line": 5 } },
+    { "id": "a5", "company": "company-a", "question": "What happens to a customer's account when an invoice is overdue?", "expect": { "document": "credit-terms", "line": 8 } },
+    { "id": "a6", "company": "company-a", "question": "What time does the office canteen close on Fridays?", "expect": "abstain" },
+    { "id": "b1", "company": "company-b", "question": "What is the biggest discount a first-time customer can get?", "expect": { "document": "discounts", "line": 5 } },
+    { "id": "b2", "company": "company-b", "question": "Can a branch run its own seasonal promotion?", "expect": { "document": "discounts", "line": 8 } },
+    { "id": "b3", "company": "company-b", "question": "Will we take back an item the customer has already opened?", "expect": { "document": "returns", "line": 6 } },
+    { "id": "b4", "company": "company-b", "question": "Who pays the courier when a customer sends something back?", "expect": { "document": "returns", "line": 9 } },
+    { "id": "b5", "company": "company-b", "question": "Is there a fee for paying late?", "expect": { "document": "credit-terms", "line": 9 } },
+    { "id": "b6", "company": "company-b", "question": "Which cricket team won the match last night?", "expect": "abstain" }
+  ],
+  "codes": [
+    { "id": "c1", "company": "company-a", "question": "Can I give a discount on CL-2208?", "expect": { "document": "discounts", "line": 10 } },
+    { "id": "c2", "company": "company-a", "question": "Can the customer send back TN-1050 after opening it?", "expect": { "document": "returns", "line": 10 } },
+    { "id": "c3", "company": "company-a", "question": "Can PP-500 go on the customer's credit account?", "expect": { "document": "credit-terms", "line": 10 } }
+  ]
+}

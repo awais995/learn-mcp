@@ -64,7 +64,7 @@ export function registerFindProducts(server: McpServer, ctx: TenantContext): voi
         if (error instanceof EmbeddingUnavailableError) return toolError(`${error.message} Call find_products again in a few seconds; if it keeps failing, tell the user.`);
         return toolError("Couldn't search the products because the request couldn't be embedded. Don't retry; tell the user it failed.");
       }
-      const threshold = thresholdFor(model);
+      const threshold = thresholdFor(model, "products");
 
       let hits: ProductHit[] = [];
       let otherModels: string[] = [];

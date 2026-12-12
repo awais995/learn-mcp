@@ -166,6 +166,6 @@ describe("loading the policies (what npm run embed does) and searching them", ()
         [a],
       ),
     );
-    expect(rows[0]).toEqual({ documents: 3, passages: 15 });
+    expect(rows[0]).toEqual({ documents: 3, passages: 18 });
   });
 });
