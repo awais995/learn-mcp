@@ -186,16 +186,28 @@ describe("the connector role and the new tables", () => {
     expect(Number(rows[0]?.n)).toBe(0);
   });
 
-  it("may only read policies for now: writing is refused", async () => {
+  it("may write only what add_policy_document needs (0012): no UPDATE, no direct DELETE of passages", async () => {
     const attempts = [
-      "INSERT INTO policy_documents (org_id, document_id, title, file_name, content_sha256, updated_by) VALUES ($1, 'x', 'x', 'x.md', repeat('0', 64), 'x')",
       "UPDATE policy_documents SET title = 'changed' WHERE org_id = $1",
+      "UPDATE policy_passages SET content = 'changed' WHERE org_id = $1",
       "DELETE FROM policy_passages WHERE org_id = $1",
     ];
     for (const sql of attempts) {
       const code = await errorCode(forTenant(sharedTenant(a), (db) => db.query(sql, [a])));
       expect(code, sql).toBe("42501"); // permission denied
     }
+  });
+
+  it("can't insert a policy document for another company, even with the right to insert", async () => {
+    const code = await errorCode(
+      forTenant(sharedTenant(a), (db) =>
+        db.query(
+          "INSERT INTO policy_documents (org_id, document_id, title, file_name, content_sha256, updated_by) VALUES ($1, 'x', 'x', 'x.md', repeat('0', 64), 'x')",
+          [`${a}-other`],
+        ),
+      ),
+    );
+    expect(code).toBe("42501"); // new row violates row-level security policy
   });
 
   it("searches the enterprise company's own database, through its own binding", async () => {

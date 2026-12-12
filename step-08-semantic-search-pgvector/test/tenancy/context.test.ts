@@ -108,6 +108,7 @@ const VALID_ARGS: Record<string, Record<string, unknown>> = {
   remove_member: { email: "someone@example.com" },
   search_sales_policy: { question: "How much discount can a new customer get?" },
   find_products: { need: "paper for the printer" },
+  add_policy_document: { document_id: "returns", text: "# Returns\n\n1. Unopened items can be returned within 30 days." },
 };
 
 type ToolList = { result: { tools: { name: string; inputSchema: { properties?: Record<string, unknown>; additionalProperties?: unknown } }[] } };

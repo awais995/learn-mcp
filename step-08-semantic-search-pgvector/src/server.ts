@@ -1,4 +1,5 @@
 import { McpServer, type ServerNotifier } from "@modelcontextprotocol/server";
+import { registerAddPolicyDocument } from "./tools/add-policy-document";
 import { registerAnswerBusinessQuestion } from "./tools/answer-business-question";
 import { registerCompareDesigns } from "./tools/compare-designs";
 import { registerCreateOrder } from "./tools/create-order";
@@ -57,6 +58,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
   // Both read-only; both cite what they return, or abstain.
   registerSearchSalesPolicy(server, ctx);
   registerFindProducts(server, ctx);
+  registerAddPolicyDocument(server, ctx); // admins only
 
   return server;
 }

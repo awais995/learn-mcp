@@ -16,13 +16,14 @@ beforeAll(async () => {
 });
 
 describe("the tool list", () => {
-  it("has the sales and company tools, read-only except the four that write, and no notes tools", async () => {
+  it("has the sales and company tools, read-only except the five that write, and no notes tools", async () => {
     const res = await exports.default.fetch(mcpRequest(1, "tools/list", {}));
     const body = (await res.json()) as {
       result: { tools: { name: string; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } }[] };
     };
     const tools = body.result.tools;
     expect(tools.map((t) => t.name).sort()).toEqual([
+      "add_policy_document",
       "answer_business_question",
       "compare_designs",
       "create_order",
@@ -38,8 +39,8 @@ describe("the tool list", () => {
       "search_sales_policy",
       "update_company_settings",
     ]);
-    const writes = ["create_order", "update_company_settings", "invite_member", "remove_member"];
-    const destructive = ["remove_member"];
+    const writes = ["create_order", "update_company_settings", "invite_member", "remove_member", "add_policy_document"];
+    const destructive = ["remove_member", "add_policy_document"];
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(!writes.includes(tool.name));
       expect(tool.annotations?.destructiveHint, tool.name).toBe(destructive.includes(tool.name));
