@@ -19,6 +19,7 @@
     "neon:migrate:step08": "node --env-file=.env.step-08 scripts/migrate.ts",
     "neon:migrate:all:dev": "node --env-file=.env.dev scripts/migrate-all.ts",
     "neon:migrate:all:step08": "node --env-file=.env.step-08 scripts/migrate-all.ts",
+    "neon:explain:dev": "node --env-file=.env scripts/explain-search.ts",
     "neon:demo": "node --env-file=.env.dev scripts/sql-demo.ts",
     "neon:seed:dev": "node --env-file=.env.dev scripts/seed-my-company.ts",
     "neon:seed:step08": "node --env-file=.env.step-08 scripts/seed-my-company.ts",

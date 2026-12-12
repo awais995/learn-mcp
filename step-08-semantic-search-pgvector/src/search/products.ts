@@ -1,5 +1,6 @@
 import type { Db } from "../db/client";
-import { vectorLiteral } from "../embeddings/model";
+import { vectorLiteral } from "../embeddings/model.ts";
+import { useIterativeScan } from "./policies.ts";
 
 // The company's products whose descriptions are nearest in meaning to a
 // request ("something to keep hands clean in the kitchen"), for ONE
@@ -16,6 +17,7 @@ export type ProductHit = {
 };
 
 export async function nearestProducts(db: Db, orgId: string, vector: number[], model: string, limit: number): Promise<ProductHit[]> {
+  await useIterativeScan(db);
   const { rows } = await db.query<ProductHit>(
     `SELECT p.name, c.name AS category, p.list_price::float8 AS list_price, p.description,
             (1 - (p.description_embedding <=> $2::vector))::float8 AS similarity
