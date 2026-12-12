@@ -183,8 +183,9 @@ describe("the database itself (lesson 19.10)", () => {
           ORDER BY 1`,
       ),
     );
-    // The ten from step 6, plus tenants (0009) and company_settings (0010).
-    expect(rows.length).toBe(12);
+    // The ten from step 6, tenants (0009), company_settings (0010), and
+    // policy_documents and policy_passages (0011).
+    expect(rows.length).toBe(14);
     const policy = "(org_id = current_setting('app.tenant_id'::text, true))";
     for (const row of rows) {
       expect({ table: row.table_name, enabled: row.enabled, forced: row.forced, using: row.using, check: row.check }).toEqual({

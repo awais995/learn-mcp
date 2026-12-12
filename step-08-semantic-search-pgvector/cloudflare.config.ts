@@ -37,7 +37,7 @@ export default defineConfig({
 			// apply them (cf takes the database ID and --dir, not the name).
 			AUTH_DB: bindings.d1({
 				name: "learn-mcp-step-08-auth",
-				id: "REPLACE_WITH_STEP_08_D1_ID",
+				id: "ae864c41-7e25-45b0-9f87-a52ff7c575e9",
 			}),
 			// Business data: Neon, reached only through Hyperdrive. The deployed
 			// Worker connects as the connector role stockroom_app (migration 0006),
@@ -49,7 +49,7 @@ export default defineConfig({
 			// CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE, which
 			// `npm run neon:connector:dev` writes to your git-ignored .env file.
 			HYPERDRIVE: bindings.hyperdrive({
-				id: "REPLACE_WITH_HYPERDRIVE_ID",
+				id: "648cfaa8879e45fea7460adf99dca79d",
 			}),
 			// The enterprise tier (TENANCY.md): one company's own Neon database, in
 			// its own Neon project (stockroom-enterprise, branch step-08), reached
@@ -61,7 +61,7 @@ export default defineConfig({
 			// fills in this id; `npm run neon:connector:enterprise:dev` writes the
 			// local string for `npm run dev` to .env.
 			HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({
-				id: "REPLACE_WITH_HYPERDRIVE_ENTERPRISE_ID",
+				id: "434f18d364b74d22b81fd8c3994cd1e6",
 			}),
 			// A cache, not a store: each company's settings (src/settings/store.ts),
 			// under keys that start with the company, built only by tenantKey()
@@ -69,7 +69,7 @@ export default defineConfig({
 			// lives at most 5 minutes and is deleted when an admin changes the
 			// settings. Its own namespace (learn-mcp-step-08-cache) for this step.
 			CACHE: bindings.kv({
-				id: "REPLACE_WITH_STEP_08_KV_ID",
+				id: "d663f1eced354e44b1ac8e465a962514",
 			}),
 		},
 	},

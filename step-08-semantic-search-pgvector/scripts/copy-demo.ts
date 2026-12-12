@@ -54,9 +54,9 @@ export async function copyDemoCompany(db: Queryable, orgId: string): Promise<Rec
     ],
     [
       "products",
-      `INSERT INTO products (org_id, category_id, name, list_price)
-       SELECT ${ME}, mine.category_id, p.name, p.list_price
-         FROM jsonb_to_recordset($1::jsonb -> 'products') AS p(name text, category text, list_price numeric)
+      `INSERT INTO products (org_id, category_id, name, list_price, description)
+       SELECT ${ME}, mine.category_id, p.name, p.list_price, p.description
+         FROM jsonb_to_recordset($1::jsonb -> 'products') AS p(name text, category text, list_price numeric, description text)
          JOIN categories AS mine ON mine.org_id = ${ME} AND mine.name = p.category
        ON CONFLICT (org_id, name) DO NOTHING`,
     ],
@@ -90,7 +90,8 @@ export async function copyDemoCompany(db: Queryable, orgId: string): Promise<Rec
          'flat_sales', (SELECT coalesce(jsonb_agg(to_jsonb(f) - 'org_id'), '[]') FROM staging.flat_sales AS f WHERE f.org_id = $1),
          'categories', (SELECT coalesce(jsonb_agg(jsonb_build_object('name', name)), '[]') FROM categories WHERE org_id = $1),
          'customers',  (SELECT coalesce(jsonb_agg(jsonb_build_object('name', name, 'email', email, 'city', city)), '[]') FROM customers WHERE org_id = $1),
-         'products',   (SELECT coalesce(jsonb_agg(jsonb_build_object('name', p.name, 'category', c.name, 'list_price', p.list_price)), '[]')
+         'products',   (SELECT coalesce(jsonb_agg(jsonb_build_object('name', p.name, 'category', c.name, 'list_price', p.list_price,
+                                                       'description', p.description)), '[]')
                           FROM products AS p JOIN categories AS c ON c.org_id = p.org_id AND c.category_id = p.category_id
                          WHERE p.org_id = $1),
          'orders',     (SELECT coalesce(jsonb_agg(jsonb_build_object('order_no', o.order_no, 'customer_email', cu.email, 'order_date', o.order_date)), '[]')
