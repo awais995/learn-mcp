@@ -36,7 +36,9 @@ describe("each company sees only its own sales", () => {
     );
     expect(compared.result.structuredContent.flat).toEqual([]);
     expect(compared.result.structuredContent.normalized).toEqual([]);
-  });
+    // Two sign-ins, a seeded company and twelve calls: over Neon from far
+    // away this can take longer than the 30-second default.
+  }, 120_000);
 
   it("can't be pointed at another company through the tool arguments", async () => {
     const eve = await connect("Eve", newEmail("eve"));
