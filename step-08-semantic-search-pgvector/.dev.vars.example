@@ -1,12 +1,13 @@
 # Local secrets for `npm run dev`. Copy this file to .dev.vars (never committed)
 # and fill it in. The deployed Worker gets the secret from
-# `npx wrangler secret put BETTER_AUTH_SECRET` instead.
+# `npx cf workers secrets update BETTER_AUTH_SECRET`, which you run in your
+# own terminal, instead.
 
 # Signs sessions and the OAuth query, and encrypts the JWT signing keys in D1.
 # Generate one with: npx auth secret   (or any random string of 32+ characters)
 BETTER_AUTH_SECRET=replace-with-a-random-secret-of-at-least-32-characters
 
-# Overrides the deployed URL in wrangler.jsonc while developing locally.
+# Overrides the deployed URL in cloudflare.config.ts while developing locally.
 BETTER_AUTH_URL=http://localhost:8787
 
 

@@ -7,8 +7,12 @@
 //       your git-ignored .env file, which `npm run dev` reads.
 //   npm run neon:connector:step08   step-08 branch (.env.step-08)
 //       creates the Hyperdrive config learn-mcp-step-08-db (query caching
-//       off) and writes its id into wrangler.jsonc, or, if wrangler.jsonc
-//       already has the id, updates that config with the new password.
+//       off) with `cf hyperdrive create` and writes its id into
+//       cloudflare.config.ts, or, if cloudflare.config.ts already has the
+//       id, replaces that config's settings with the new password.
+//
+// You run it in your own terminal, not your coding agent: it handles the
+// role's password, which no agent should see.
 //
 // Steps: rotate the password with the OWNER connection in the .env file,
 // build the connector's connection string (same host, user stockroom_app,
@@ -26,15 +30,14 @@
 //   npm run neon:connector:enterprise:dev
 //   npm run neon:connector:enterprise:step08
 
-import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Client } from "pg";
 import { DEDICATED_DATABASES, isDedicatedDatabase } from "../src/tenant/databases.ts";
+import { readBindingId, ROOT, runCf, writeBindingId } from "./cf.ts";
 
 const ROLE = "stockroom_app";
-const ROOT = resolve(import.meta.dirname, "..");
 
 const target = process.argv[2];
 const dryRun = process.argv.includes("--dry-run");
@@ -147,26 +150,41 @@ if (target === "dev") {
   return;
 }
 
-// 4b. step08: the Hyperdrive config, with query caching off. Hyperdrive
-//     always uses TLS to Neon, so the string needs no sslmode.
-const hyperdriveUrl = new URL(connectorUrl);
-hyperdriveUrl.search = "";
-const wranglerConfig = resolve(ROOT, "wrangler.jsonc");
-const match = new RegExp(`"binding":\\s*"${BINDING}",\\s*"id":\\s*"([^"]+)"`).exec(readFileSync(wranglerConfig, "utf8"));
-if (!match) fail(`wrangler.jsonc has no hyperdrive entry with "binding": "${BINDING}" followed by its "id". Add one first.`);
-const id = match?.[1];
-const args =
-  !id || id.startsWith("REPLACE_")
-    ? // --binding: Wrangler writes the new id into the existing binding
-      // instead of asking to add a second one.
-      ["hyperdrive", "create", HYPERDRIVE_NAME, `--connection-string=${hyperdriveUrl}`, "--caching-disabled", "--binding", BINDING]
-    : ["hyperdrive", "update", id, `--connection-string=${hyperdriveUrl}`, "--caching-disabled"];
-
-// Run Wrangler with Node directly, not through a shell, so the & and ? in a
-// connection string can't be read as shell syntax on Windows.
-const wrangler = resolve(ROOT, "node_modules/wrangler/bin/wrangler.js");
-const result = spawnSync(process.execPath, [wrangler, ...args], { cwd: ROOT, stdio: "inherit" });
-if (result.status !== 0) fail(`Wrangler stopped with exit code ${result.status}. The password was changed, so run this again once the problem is fixed.`);
+// 4b. step08: the Hyperdrive config, with query caching off. cf sets
+//     caching only through the raw request (--body), so the script builds
+//     it here; the password goes straight from this process to cf and is
+//     never printed or written to a file. Hyperdrive always uses TLS to
+//     Neon, so the origin needs no sslmode.
+const body = JSON.stringify({
+  name: HYPERDRIVE_NAME,
+  origin: {
+    scheme: "postgres",
+    host: connectorUrl.hostname,
+    port: Number(connectorUrl.port || 5432),
+    database: decodeURIComponent(connectorUrl.pathname.slice(1)),
+    user: ROLE,
+    password,
+  },
+  caching: { disabled: true },
+});
+const existingId = readBindingId(BINDING);
+// A new config the first time; after that, replace the one whose id is in
+// cloudflare.config.ts with the same settings and the new password.
+const result = existingId
+  ? runCf(["hyperdrive", "replace", existingId, "--body", body])
+  : runCf(["hyperdrive", "create", "--body", body], { capture: true });
+if (result.status !== 0) fail(`cf stopped with exit code ${result.status}. The password was changed, so run this again once the problem is fixed.`);
+if (existingId) {
+  console.log(`Updated the Hyperdrive config ${HYPERDRIVE_NAME} (${existingId}) with the new password, caching off.`);
+} else {
+  // The response holds the new config (never the password); show it and
+  // take its id.
+  console.log(result.stdout);
+  const id = /"id"\s*:\s*"([0-9a-f]{32})"/.exec(result.stdout)?.[1];
+  if (!id) fail(`Created ${HYPERDRIVE_NAME}, but couldn't find its id in cf's output. Copy the id from the Cloudflare dashboard into the ${BINDING} binding in cloudflare.config.ts.`);
+  writeBindingId(BINDING, id);
+  console.log(`Created the Hyperdrive config ${HYPERDRIVE_NAME} (caching off) and wrote its id ${id} into the ${BINDING} binding in cloudflare.config.ts.`);
+}
 }
 
 main().catch((error: unknown) => {

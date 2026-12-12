@@ -103,7 +103,7 @@ export function forTenant<T>(ctx: TenantRoute, fn: (db: Db) => Promise<T>): Prom
   const connectionString = connectionStringFor(ctx);
   // One line per tenant transaction: which company, which tier, and which
   // Hyperdrive binding (so which Neon database) the router chose. Read it
-  // with `npx wrangler tail` or in Workers Logs. Company and binding only:
+  // with `npx cf observability tail --worker learn-mcp-step-08` or in Workers Logs. Company and binding only:
   // never the connection string, a query or a row.
   console.log(JSON.stringify({ event: "tenant_db", orgId: ctx.orgId, tier: ctx.tier, database: ctx.database ?? "HYPERDRIVE" }));
   return withTransactionOn(connectionString, async (db) => {

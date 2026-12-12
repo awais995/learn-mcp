@@ -4,9 +4,10 @@
 // list as the Worker.
 //
 // To give another company its own database: create its Neon project, add its
-// binding here and in wrangler.jsonc (hyperdrive), add its owner string to
-// the .env files as MIGRATION_DATABASE_URL_<BINDING>, run the migrations and
-// the connector script, then register the company with set-tenant-tier.
+// binding here and in cloudflare.config.ts (bindings.hyperdrive), add its
+// owner string to the .env files as MIGRATION_DATABASE_URL_<BINDING>, run the
+// migrations and the connector script, then register the company with
+// set-tenant-tier.
 //
 // The router never turns a string from the database into an env lookup
 // unless the string is in this list.

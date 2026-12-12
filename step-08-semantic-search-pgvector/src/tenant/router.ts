@@ -15,7 +15,7 @@ import { isDedicatedDatabase } from "./databases";
 //               were ever wrong, row-level security would still show nothing.
 //
 // It fails closed: an unknown tier, a binding not on the allowlist or a
-// binding missing from wrangler.jsonc is an error, never a quiet fallback to
+// binding missing from cloudflare.config.ts is an error, never a quiet fallback to
 // the shared database.
 
 export type TenantRoute = Pick<TenantContext, "orgId" | "tier" | "database">;
@@ -36,11 +36,11 @@ export function connectionStringFor(route: TenantRoute): string {
     if (!isDedicatedDatabase(route.database)) {
       throw new TenantRoutingError(`Database binding ${String(route.database)} is not on the allowlist in src/tenant/databases.ts`);
     }
-    // Typed by `wrangler types`: each allowlisted name must also be a
-    // Hyperdrive binding in wrangler.jsonc, or this line doesn't compile.
+    // Typed by `cf workers types`: each allowlisted name must also be a
+    // Hyperdrive binding in cloudflare.config.ts, or this line doesn't compile.
     const hyperdrive: Hyperdrive | undefined = env[route.database];
     if (!hyperdrive?.connectionString) {
-      throw new TenantRoutingError(`Binding ${route.database} is missing from wrangler.jsonc`);
+      throw new TenantRoutingError(`Binding ${route.database} is missing from cloudflare.config.ts`);
     }
     return hyperdrive.connectionString;
   }

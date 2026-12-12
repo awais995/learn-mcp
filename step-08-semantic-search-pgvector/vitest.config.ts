@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 import { createTestDatabase } from "./test/db/test-database.ts";
 
 // Runs the tests inside the Workers runtime (workerd), using the same
-// wrangler.jsonc as `wrangler dev` and `wrangler deploy`.
+// cloudflare.config.ts as `npm run dev` and `npm run deploy`.
 export default defineConfig(async () => {
   // Read the D1 migrations in Node.js; test/apply-migrations.ts applies them
   // to the test's local copy of the auth database before the tests run.
@@ -21,16 +21,21 @@ export default defineConfig(async () => {
   // The Worker reaches Postgres only through its HYPERDRIVE binding, as the
   // connector role. In the tests, as in `npm run dev`, the binding points
   // straight at a database (here this run's own) instead of a Hyperdrive
-  // config. Set it in the environment too, because reading wrangler.jsonc
+  // config. Set it in the environment too, because reading the config
   // refuses a Hyperdrive binding that has no local connection string.
   process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE = testDb.connectorUrl;
   // The enterprise tier's own database: a second test database.
   process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE = testDb.enterprise.connectorUrl;
 
   return {
+    // The same Zod alias as vite.config.ts (see the comment there).
+    resolve: { alias: { "zod/v4": "zod" } },
     plugins: [
       cloudflareTest({
-        wrangler: { configPath: "./wrangler.jsonc" },
+        // Read cloudflare.config.ts. Remote bindings off: the tests never reach
+        // a real Cloudflare resource and need no Cloudflare login.
+        config: true,
+        remoteBindings: false,
         miniflare: {
           bindings: {
             TEST_MIGRATIONS: migrations,
@@ -68,7 +73,7 @@ export default defineConfig(async () => {
       // The SSO plugin's SAML library (samlify, @xmldom/xmldom) is CommonJS.
       // Loading it file by file inside the Workers test runtime fails on
       // Windows ("Module not found: ./conventions"), so pre-bundle it into one
-      // ES module first, as wrangler does for `dev` and `deploy`.
+      // ES module first, as the build does for `dev` and `deploy`.
       deps: {
         optimizer: {
           ssr: {

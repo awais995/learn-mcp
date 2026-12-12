@@ -67,7 +67,7 @@ export function authOptions(env: AuthEnv) {
   // signing keys guessable. Fail at once, with a message that says how to fix it.
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
     throw new Error(
-      "BETTER_AUTH_SECRET is missing or shorter than 32 characters. Set it in .dev.vars locally, or with `npx wrangler secret put BETTER_AUTH_SECRET` for the deployed Worker.",
+      "BETTER_AUTH_SECRET is missing or shorter than 32 characters. Set it in .dev.vars locally, or with `npx cf workers secrets update BETTER_AUTH_SECRET` (in your own terminal) for the deployed Worker.",
     );
   }
   const mcpResource = new URL("/mcp", env.BETTER_AUTH_URL).toString();
@@ -84,7 +84,7 @@ export function authOptions(env: AuthEnv) {
 
     // Signs session cookies, the signed OAuth query, and encrypts the JWT
     // signing keys stored in D1. A secret, so it lives in .dev.vars locally and
-    // in `wrangler secret put` when deployed, never in the code.
+    // in `cf workers secrets update` when deployed, never in the code.
     secret: env.BETTER_AUTH_SECRET,
 
     // Origins Better Auth trusts besides its own. The SSO plugin only fetches

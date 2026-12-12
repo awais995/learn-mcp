@@ -59,7 +59,7 @@ describe("connectionStringFor: the router picks the database and fails closed", 
     }
   });
 
-  it("has a wrangler binding for every allowlisted database", () => {
+  it("has a Hyperdrive binding in cloudflare.config.ts for every allowlisted database", () => {
     for (const binding of DEDICATED_DATABASES) expect(env[binding]?.connectionString, binding).toBeTruthy();
   });
 });
