@@ -1,0 +1,50 @@
+{
+  "name": "learn-mcp-step-08",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "wrangler types && tsc",
+    "test": "vitest run",
+    "deploy": "wrangler deploy",
+    "auth:generate": "auth generate --config auth.cli.ts",
+    "db:migrate:local": "wrangler d1 migrations apply learn-mcp-step-08-auth --local",
+    "db:migrate:remote": "wrangler d1 migrations apply learn-mcp-step-08-auth --remote",
+    "auth:verify-email:local": "node scripts/verify-email.ts --local",
+    "auth:verify-email:remote": "node scripts/verify-email.ts --remote",
+    "auth:sso:verify-domain:local": "node scripts/sso-verify-domain.ts",
+    "neon:migrate:dev": "node --env-file=.env.dev scripts/migrate.ts",
+    "neon:migrate:step08": "node --env-file=.env.step-08 scripts/migrate.ts",
+    "neon:migrate:all:dev": "node --env-file=.env.dev scripts/migrate-all.ts",
+    "neon:migrate:all:step08": "node --env-file=.env.step-08 scripts/migrate-all.ts",
+    "neon:demo": "node --env-file=.env.dev scripts/sql-demo.ts",
+    "neon:seed:dev": "node --env-file=.env.dev scripts/seed-my-company.ts",
+    "neon:seed:step08": "node --env-file=.env.step-08 scripts/seed-my-company.ts",
+    "neon:connector:dev": "node --env-file=.env.dev scripts/set-connector-password.ts dev",
+    "neon:connector:step08": "node --env-file=.env.step-08 scripts/set-connector-password.ts step08",
+    "neon:connector:enterprise:dev": "node --env-file=.env.dev scripts/set-connector-password.ts dev --database HYPERDRIVE_ENTERPRISE",
+    "neon:connector:enterprise:step08": "node --env-file=.env.step-08 scripts/set-connector-password.ts step08 --database HYPERDRIVE_ENTERPRISE",
+    "neon:tenant:dev": "node --env-file=.env.dev scripts/set-tenant-tier.ts",
+    "neon:tenant:step08": "node --env-file=.env.step-08 scripts/set-tenant-tier.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/sso": "1.7.30",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.30",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.30",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

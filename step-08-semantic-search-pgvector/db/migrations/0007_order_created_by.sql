@@ -1,0 +1,11 @@
+-- 0007: record who created an order.
+--
+-- From step 6, orders can be created through the server (create_order). Each
+-- such order records the signed-in user who created it, from the verified
+-- token, so "who placed this?" always has an answer. Orders that came from
+-- the old spreadsheet were imported, not created by a user, so theirs is NULL.
+--
+-- The connector role already has INSERT on orders (migration 0006), which
+-- covers this new column too. It has no UPDATE, so nobody can change who
+-- created an order afterwards.
+ALTER TABLE orders ADD COLUMN created_by text CHECK (created_by IS NULL OR length(trim(created_by)) > 0);
