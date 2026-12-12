@@ -10,6 +10,7 @@ import { tenantKey } from "../../src/tenant";
 import { callTool, mcpRequest, type ToolResult } from "../helpers";
 import { asBrowser, browserSignIn, connect, connectToCompany } from "../oauth";
 import { withEnterpriseOwnerDb, withOwnerDb } from "../owner-db";
+import { embedProducts, loadDocument, loadPolicies } from "../search-data";
 
 // THE cross-tenant suite (step 7, prompt 7). Two companies, one on the
 // shared tier and one with its own (dedicated) database, and company A tries
@@ -79,9 +80,9 @@ async function makeCompany(word: string, tier: Tier, currency: string): Promise<
       await db.query("INSERT INTO categories (org_id, name) VALUES ($1, $2)", [orgId, `${word} Secret Supplies`]);
       await db.query("INSERT INTO customers (org_id, name, email, city) VALUES ($1, $2, $3, $4)", [orgId, `${word} Secret Ltd`, side.customerEmail, `${word}ville`]);
       await db.query(
-        `INSERT INTO products (org_id, category_id, name, list_price)
-         SELECT $1, category_id, $2, 999.99 FROM categories WHERE org_id = $1 AND name = $3`,
-        [orgId, side.product, `${word} Secret Supplies`],
+        `INSERT INTO products (org_id, category_id, name, list_price, description)
+         SELECT $1, category_id, $2, 999.99, $4 FROM categories WHERE org_id = $1 AND name = $3`,
+        [orgId, side.product, `${word} Secret Supplies`, `${word} paper for the office printer, white sheets for printing.`],
       );
       await db.query(
         `INSERT INTO orders (org_id, order_no, customer_id, order_date)
@@ -101,6 +102,15 @@ async function makeCompany(word: string, tier: Tier, currency: string): Promise<
       );
     });
   });
+  // Step 8: policies and product embeddings, in the company's own database.
+  // Every citation carries the word (policies/<word>/...), and one extra
+  // rule and the secret product are the closest matches to the questions
+  // everyReadCall asks, so a leak would come first in A's answer.
+  const folder = word.toLowerCase();
+  await loadPolicies(ownerDb(tier), orgId, "company-a", folder);
+  await loadDocument(ownerDb(tier), orgId, folder, `${folder}-discounts`, `# ${word} Discounts\n\n1. A new ${word} customer may get up to 40% discount off their first order.\n`);
+  await embedProducts(ownerDb(tier), orgId);
+
   // Read once, so the company's settings sit in the KV cache too.
   await callTool("get_company_settings", {}, 1, side.token);
   return side;
@@ -126,6 +136,9 @@ function everyReadCall(): [string, Record<string, unknown>][] {
     ["list_company_members", {}],
     ["list_my_companies", {}],
     ["get_company_settings", {}],
+    ["search_sales_policy", { question: "How much discount can a new customer get on their first order?" }],
+    ["search_sales_policy", { question: "Can a customer return an opened item?" }],
+    ["find_products", { need: "paper for the office printer", limit: 10 }],
   ];
 }
 
@@ -168,6 +181,11 @@ describe.each(SCENARIOS)("cross-tenant: $name", ({ attacker, victim }) => {
     // A's settings are A's own, not B's.
     const settings = await callTool<{ currency: string }>("get_company_settings", {}, id++, a.token);
     expect(settings.result.structuredContent.currency).toBe(a.currency);
+    // A's searches do find A's own rule and product, from A's own database.
+    const policy = await callTool<{ passages: { file: string }[] }>("search_sales_policy", { question: "How much discount can a new customer get on their first order?" }, id++, a.token);
+    expect(policy.result.structuredContent.passages.map((p) => p.file)).toContain(`policies/${a.word.toLowerCase()}/${a.word.toLowerCase()}-discounts.md`);
+    const products = await callTool<{ products: { name: string }[] }>("find_products", { need: "paper for the office printer", limit: 10 }, id++, a.token);
+    expect(products.result.structuredContent.products.map((p) => p.name)).toContain(a.product);
   }, SLOW);
 
   it("list_orders pages through A's orders only", async () => {

@@ -27,6 +27,7 @@ describe("the tool list", () => {
       "compare_designs",
       "create_order",
       "describe_schema",
+      "find_products",
       "get_company_settings",
       "get_sales_summary",
       "invite_member",
@@ -34,6 +35,7 @@ describe("the tool list", () => {
       "list_my_companies",
       "list_orders",
       "remove_member",
+      "search_sales_policy",
       "update_company_settings",
     ]);
     const writes = ["create_order", "update_company_settings", "invite_member", "remove_member"];

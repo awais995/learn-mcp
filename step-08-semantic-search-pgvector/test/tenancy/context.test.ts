@@ -106,6 +106,8 @@ const VALID_ARGS: Record<string, Record<string, unknown>> = {
   update_company_settings: { currency: "USD" },
   invite_member: { email: "someone@example.com" },
   remove_member: { email: "someone@example.com" },
+  search_sales_policy: { question: "How much discount can a new customer get?" },
+  find_products: { need: "paper for the printer" },
 };
 
 type ToolList = { result: { tools: { name: string; inputSchema: { properties?: Record<string, unknown>; additionalProperties?: unknown } }[] } };

@@ -3,6 +3,7 @@ import { registerAnswerBusinessQuestion } from "./tools/answer-business-question
 import { registerCompareDesigns } from "./tools/compare-designs";
 import { registerCreateOrder } from "./tools/create-order";
 import { registerDescribeSchema } from "./tools/describe-schema";
+import { registerFindProducts } from "./tools/find-products";
 import { registerGetCompanySettings } from "./tools/get-company-settings";
 import { registerGetSalesSummary } from "./tools/get-sales-summary";
 import { registerInviteMember } from "./tools/invite-member";
@@ -10,6 +11,7 @@ import { registerListCompanyMembers } from "./tools/list-company-members";
 import { registerListMyCompanies } from "./tools/list-my-companies";
 import { registerListOrders } from "./tools/list-orders";
 import { registerRemoveMember } from "./tools/remove-member";
+import { registerSearchSalesPolicy } from "./tools/search-sales-policy";
 import { registerUpdateCompanySettings } from "./tools/update-company-settings";
 import type { TenantContext } from "./tenant";
 
@@ -50,6 +52,11 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
   // Step 7: admins invite and remove members (Better Auth's tables).
   registerInviteMember(server, ctx);
   registerRemoveMember(server, ctx);
+
+  // Step 8: search by meaning over the company's policies and products.
+  // Both read-only; both cite what they return, or abstain.
+  registerSearchSalesPolicy(server, ctx);
+  registerFindProducts(server, ctx);
 
   return server;
 }
