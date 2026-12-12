@@ -14,33 +14,17 @@
 // every database the migrations run on.
 
 import { Client } from "pg";
+import { companyDatabase } from "./company-database.ts";
 import { copyDemoCompany } from "./copy-demo.ts";
-import { inTenant } from "./tenant.ts";
 
 const orgId = process.argv[2];
-const sharedUrl = process.env.MIGRATION_DATABASE_URL;
-if (!orgId || !sharedUrl) {
+if (!orgId || !process.env.MIGRATION_DATABASE_URL) {
   console.error("Usage: npm run neon:seed:dev -- <your company ID>   (MIGRATION_DATABASE_URL comes from the .env file)");
   process.exit(1);
 }
 
-// Where this company's data lives.
-const registry = new Client({ connectionString: sharedUrl });
-registry.on("error", (error) => console.error(`connection error: ${error.message}`));
-await registry.connect();
-const binding = await inTenant(registry, orgId, async () => {
-  const { rows } = await registry.query<{ database_binding: string | null }>(
-    "SELECT database_binding FROM tenants WHERE org_id = $1 AND tier = 'enterprise'",
-    [orgId],
-  );
-  return rows[0]?.database_binding ?? null;
-}).finally(() => registry.end());
-
-const url = binding ? process.env[`MIGRATION_DATABASE_URL_${binding}`] : sharedUrl;
-if (!url) {
-  console.error(`Company ${orgId} is on ${binding}, but MIGRATION_DATABASE_URL_${binding} is not set in the .env file.`);
-  process.exit(1);
-}
+// Where this company's data lives (scripts/company-database.ts).
+const { url, binding } = await companyDatabase(orgId);
 console.log(`Company ${orgId} is ${binding ? `enterprise, on ${binding}` : "shared"}.`);
 
 const client = new Client({ connectionString: url });

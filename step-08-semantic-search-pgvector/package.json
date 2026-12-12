@@ -27,7 +27,10 @@
     "neon:connector:enterprise:dev": "node --env-file=.env.dev scripts/set-connector-password.ts dev --database HYPERDRIVE_ENTERPRISE",
     "neon:connector:enterprise:step08": "node --env-file=.env.step-08 scripts/set-connector-password.ts step08 --database HYPERDRIVE_ENTERPRISE",
     "neon:tenant:dev": "node --env-file=.env.dev scripts/set-tenant-tier.ts",
-    "neon:tenant:step08": "node --env-file=.env.step-08 scripts/set-tenant-tier.ts"
+    "neon:tenant:step08": "node --env-file=.env.step-08 scripts/set-tenant-tier.ts",
+    "embed": "npm run embed:dev --",
+    "embed:dev": "node --env-file=.env.dev --env-file-if-exists=.env.embed scripts/embed.ts",
+    "embed:step08": "node --env-file=.env.step-08 --env-file-if-exists=.env.embed scripts/embed.ts"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.30",

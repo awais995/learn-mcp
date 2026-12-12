@@ -68,6 +68,15 @@ export default defineConfig({
 			// ("org:<orgId>:settings"). Neon stays the source of truth; an entry
 			// lives at most 5 minutes and is deleted when an admin changes the
 			// settings. Its own namespace (learn-mcp-step-08-cache) for this step.
+			// Workers AI, for embeddings: the model @cf/baai/bge-m3 turns a text
+			// into 1,024 numbers (src/embeddings/embed.ts). It runs on Cloudflare,
+			// so `npm run dev` reaches it over the network with your cf login;
+			// the tests never do (remoteBindings: false in vitest.config.ts).
+			AI: bindings.ai(),
+			// Which embedder embed() uses: "workers-ai" (bge-m3, the real one) or
+			// "test" (a word list in src/embeddings/model.ts, no network). The
+			// tests set "test". Passages and questions must use the same one.
+			EMBEDDINGS: bindings.text("workers-ai"),
 			CACHE: bindings.kv({
 				id: "d663f1eced354e44b1ac8e465a962514",
 			}),

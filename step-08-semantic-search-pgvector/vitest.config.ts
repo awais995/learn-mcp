@@ -42,6 +42,9 @@ export default defineConfig(async () => {
             // Test-only values, never used outside the tests.
             BETTER_AUTH_SECRET: "test-only-secret-at-least-32-characters-long",
             BETTER_AUTH_URL: "http://localhost",
+            // The test embedder (src/embeddings/model.ts): no Workers AI call,
+            // so the tests need no network and no Cloudflare login.
+            EMBEDDINGS: "test",
             // The pretend identity provider in test/fake-idp.ts.
             SSO_IDP_ORIGINS: "https://idp.acme.example",
             // Seeding and checks run as the owner (test/owner-db.ts).
